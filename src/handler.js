@@ -1,297 +1,274 @@
 /**
- * Handler untuk Bookshelf API
+ * Handler untuk Movie Watchlist API (Express.js)
  *
- * Modul ini berisi semua fungsi handler untuk endpoint Bookshelf API.
- * Setiap handler mengimplementasikan logika bisnis dan aturan validasi tertentu.
+ * Modul ini berisi semua fungsi handler untuk endpoint Movie Watchlist API.
+ * Setiap handler diimplementasikan dengan parameter req dan res standard Express.
  */
 
 const { nanoid } = require("nanoid");
-const books = require("./books");
+const movies = require("./movies");
 
 /**
- * Handler untuk menambahkan buku baru
- * POST /books
- *
- * @param {Object} request - Objek request Hapi
- * @param {Object} h - Toolkit response Hapi
- * @returns {Object} Objek response
+ * Handler untuk menambahkan film baru
+ * POST /movies
  *
  * Aturan Validasi:
- * 1. Nama buku tidak boleh kosong
- * 2. readPage tidak boleh lebih besar dari pageCount
+ * 1. Judul film (title) tidak boleh kosong
+ * 2. watchedDuration tidak boleh lebih besar dari duration
  */
-const addBookHandler = (request, h) => {
+const addMovieHandler = (req, res) => {
   const {
-    name,
+    title,
     year,
-    author,
-    summary,
-    publisher,
-    pageCount,
-    readPage,
-    reading,
-  } = request.payload;
+    director,
+    genre,
+    duration,
+    watchedDuration,
+    watching,
+  } = req.body;
 
-  if (!name) {
-    const response = h.response({
+  if (!title) {
+    return res.status(400).json({
       status: "fail",
-      message: "Gagal menambahkan buku. Mohon isi nama buku",
+      message: "Gagal menambahkan film. Mohon isi judul film",
     });
-    response.code(400);
-    return response;
   }
 
-  if (readPage > pageCount) {
-    const response = h.response({
+  if (watchedDuration > duration) {
+    return res.status(400).json({
       status: "fail",
       message:
-        "Gagal menambahkan buku. readPage tidak boleh lebih besar dari pageCount",
+        "Gagal menambahkan film. watchedDuration tidak boleh lebih besar dari duration",
     });
-    response.code(400);
-    return response;
   }
 
   const id = nanoid();
-  const finished = pageCount === readPage;
+  const finished = duration === watchedDuration;
   const insertedAt = new Date().toISOString();
   const updatedAt = insertedAt;
 
-  const newBook = {
+  const newMovie = {
     id,
-    name,
+    title,
     year,
-    author,
-    summary,
-    publisher,
-    pageCount,
-    readPage,
+    director,
+    genre,
+    duration,
+    watchedDuration,
     finished,
-    reading,
+    watching,
     insertedAt,
     updatedAt,
   };
 
-  books.push(newBook);
+  movies.push(newMovie);
 
-  const isSuccess = books.filter((book) => book.id === id).length > 0;
+  const isSuccess = movies.filter((movie) => movie.id === id).length > 0;
 
   if (isSuccess) {
-    const response = h.response({
+    return res.status(201).json({
       status: "success",
-      message: "Buku berhasil ditambahkan",
+      message: "Film berhasil ditambahkan",
       data: {
-        bookId: id,
+        movieId: id,
       },
     });
-    response.code(201);
-    return response;
   }
 
-  const response = h.response({
+  return res.status(500).json({
     status: "fail",
-    message: "Buku gagal ditambahkan",
+    message: "Film gagal ditambahkan",
   });
-  response.code(500);
-  return response;
 };
 
 /**
- * Handler untuk mendapatkan semua buku
- * GET /books
- *
- * @param {Object} request - Objek request Hapi
- * @param {Object} h - Toolkit response Hapi
- * @returns {Object} Objek response dengan daftar buku yang difilter
+ * Handler untuk mendapatkan semua film
+ * GET /movies
  *
  * Parameter Query:
- * - name: Filter berdasarkan nama buku (tidak case sensitive)
- * - reading: Filter berdasarkan status sedang dibaca (0 atau 1)
- * - finished: Filter berdasarkan status selesai dibaca (0 atau 1)
+ * - title: Filter berdasarkan judul film (tidak case sensitive)
+ * - watching: Filter berdasarkan status sedang ditonton (0 atau 1)
+ * - finished: Filter berdasarkan status selesai ditonton (0 atau 1)
  */
-const getAllBooksHandler = (request, h) => {
-  const { name, reading, finished } = request.query;
+const getAllMoviesHandler = (req, res) => {
+  const { title, watching, finished } = req.query;
 
-  let filteredBooks = books;
+  let filteredMovies = movies;
 
-  if (name) {
-    filteredBooks = filteredBooks.filter((book) =>
-      book.name.toLowerCase().includes(name.toLowerCase()),
+  if (title) {
+    filteredMovies = filteredMovies.filter((movie) =>
+      movie.title.toLowerCase().includes(title.toLowerCase()),
     );
   }
 
-  if (reading !== undefined) {
-    filteredBooks = filteredBooks.filter(
-      (book) => book.reading === (reading === "1"),
+  if (watching !== undefined) {
+    filteredMovies = filteredMovies.filter(
+      (movie) => movie.watching === (watching === "1"),
     );
   }
 
   if (finished !== undefined) {
-    filteredBooks = filteredBooks.filter(
-      (book) => book.finished === (finished === "1"),
+    filteredMovies = filteredMovies.filter(
+      (movie) => movie.finished === (finished === "1"),
     );
   }
 
-  const response = h.response({
+  return res.status(200).json({
     status: "success",
     data: {
-      books: filteredBooks.map((book) => ({
-        id: book.id,
-        name: book.name,
-        publisher: book.publisher,
+      movies: filteredMovies.map((movie) => ({
+        id: movie.id,
+        title: movie.title,
+        director: movie.director,
       })),
     },
   });
-  response.code(200);
-  return response;
 };
 
 /**
- * Handler untuk mendapatkan detail buku berdasarkan ID
- * GET /books/{bookId}
- *
- * @param {Object} request - Objek request Hapi
- * @param {Object} h - Toolkit response Hapi
- * @returns {Object} Objek response dengan detail buku atau error 404
+ * Handler untuk mendapatkan detail film berdasarkan ID
+ * GET /movies/{movieId}
  */
-const getBookByIdHandler = (request, h) => {
-  const { bookId } = request.params;
+const getMovieByIdHandler = (req, res) => {
+  const { movieId } = req.params;
 
-  const book = books.filter((n) => n.id === bookId)[0];
+  const movie = movies.filter((n) => n.id === movieId)[0];
 
-  if (book !== undefined) {
-    return {
+  if (movie !== undefined) {
+    return res.status(200).json({
       status: "success",
       data: {
-        book,
+        movie,
       },
-    };
+    });
   }
 
-  const response = h.response({
+  return res.status(404).json({
     status: "fail",
-    message: "Buku tidak ditemukan",
+    message: "Film tidak ditemukan",
   });
-  response.code(404);
-  return response;
 };
 
 /**
- * Handler untuk memperbarui data buku
- * PUT /books/{bookId}
- *
- * @param {Object} request - Objek request Hapi
- * @param {Object} h - Toolkit response Hapi
- * @returns {Object} Objek response
+ * Handler untuk memperbarui data film
+ * PUT /movies/{movieId}
  *
  * Aturan Validasi:
- * 1. Nama buku tidak boleh kosong
- * 2. readPage tidak boleh lebih besar dari pageCount
- * 3. ID buku harus ada
+ * 1. Judul film (title) tidak boleh kosong
+ * 2. watchedDuration tidak boleh lebih besar dari duration
+ * 3. ID film harus ada
  */
-const editBookByIdHandler = (request, h) => {
-  const { bookId } = request.params;
+const editMovieByIdHandler = (req, res) => {
+  const { movieId } = req.params;
 
   const {
-    name,
+    title,
     year,
-    author,
-    summary,
-    publisher,
-    pageCount,
-    readPage,
-    reading,
-  } = request.payload;
+    director,
+    genre,
+    duration,
+    watchedDuration,
+    watching,
+  } = req.body;
 
-  if (!name) {
-    const response = h.response({
+  if (!title) {
+    return res.status(400).json({
       status: "fail",
-      message: "Gagal memperbarui buku. Mohon isi nama buku",
+      message: "Gagal memperbarui film. Mohon isi judul film",
     });
-    response.code(400);
-    return response;
   }
 
-  if (readPage > pageCount) {
-    const response = h.response({
+  if (watchedDuration > duration) {
+    return res.status(400).json({
       status: "fail",
       message:
-        "Gagal memperbarui buku. readPage tidak boleh lebih besar dari pageCount",
+        "Gagal memperbarui film. watchedDuration tidak boleh lebih besar dari duration",
     });
-    response.code(400);
-    return response;
   }
 
-  const index = books.findIndex((book) => book.id === bookId);
+  const index = movies.findIndex((movie) => movie.id === movieId);
 
   if (index !== -1) {
-    const finished = pageCount === readPage;
+    const finished = duration === watchedDuration;
     const updatedAt = new Date().toISOString();
 
-    books[index] = {
-      ...books[index],
-      name,
+    movies[index] = {
+      ...movies[index],
+      title,
       year,
-      author,
-      summary,
-      publisher,
-      pageCount,
-      readPage,
+      director,
+      genre,
+      duration,
+      watchedDuration,
       finished,
-      reading,
+      watching,
       updatedAt,
     };
 
-    const response = h.response({
+    return res.status(200).json({
       status: "success",
-      message: "Buku berhasil diperbarui",
+      message: "Film berhasil diperbarui",
     });
-    response.code(200);
-    return response;
   }
 
-  const response = h.response({
+  return res.status(404).json({
     status: "fail",
-    message: "Gagal memperbarui buku. Id tidak ditemukan",
+    message: "Gagal memperbarui film. Id tidak ditemukan",
   });
-  response.code(404);
-  return response;
 };
 
 /**
- * Handler untuk menghapus buku
- * DELETE /books/{bookId}
- *
- * @param {Object} request - Objek request Hapi
- * @param {Object} h - Toolkit response Hapi
- * @returns {Object} Objek response
+ * Handler untuk menghapus film
+ * DELETE /movies/{movieId}
  */
-const deleteBookByIdHandler = (request, h) => {
-  const { bookId } = request.params;
+const deleteMovieByIdHandler = (req, res) => {
+  const { movieId } = req.params;
 
-  const index = books.findIndex((book) => book.id === bookId);
+  const index = movies.findIndex((movie) => movie.id === movieId);
 
   if (index !== -1) {
-    books.splice(index, 1);
-    const response = h.response({
+    movies.splice(index, 1);
+    return res.status(200).json({
       status: "success",
-      message: "Buku berhasil dihapus",
+      message: "Film berhasil dihapus",
     });
-    response.code(200);
-    return response;
   }
 
-  const response = h.response({
+  return res.status(404).json({
     status: "fail",
-    message: "Buku gagal dihapus. Id tidak ditemukan",
+    message: "Film gagal dihapus. Id tidak ditemukan",
   });
-  response.code(404);
-  return response;
+};
+
+/**
+ * Handler untuk mendapatkan statistik daftar film (Nilai Tambah)
+ * GET /movies/stats
+ */
+const getMovieStatsHandler = (req, res) => {
+  const totalMovies = movies.length;
+  const finishedMovies = movies.filter((movie) => movie.finished).length;
+  const watchingMovies = movies.filter((movie) => movie.watching).length;
+  const totalWatchedDuration = movies.reduce((sum, movie) => sum + movie.watchedDuration, 0);
+  const totalDuration = movies.reduce((sum, movie) => sum + movie.duration, 0);
+  const averageDuration = totalMovies > 0 ? Math.round(totalDuration / totalMovies) : 0;
+
+  return res.status(200).json({
+    status: "success",
+    data: {
+      totalMovies,
+      finishedMovies,
+      watchingMovies,
+      totalWatchedDuration,
+      averageDuration,
+    },
+  });
 };
 
 module.exports = {
-  addBookHandler,
-  getAllBooksHandler,
-  getBookByIdHandler,
-  editBookByIdHandler,
-  deleteBookByIdHandler,
+  addMovieHandler,
+  getAllMoviesHandler,
+  getMovieByIdHandler,
+  editMovieByIdHandler,
+  deleteMovieByIdHandler,
+  getMovieStatsHandler,
 };

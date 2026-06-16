@@ -1,0 +1,376 @@
+{
+	"info": {
+		"_postman_id": "c928b577-d4fa-4d1e-8e89-8d7692bb456f",
+		"name": "Movie Watchlist API",
+		"description": "Koleksi Postman untuk pengujian REST API Movie Watchlist pada praktikum Kualitas Perangkat Lunak (KPL).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Tambah Film (Sukses - Selesai Ditonton)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const response = pm.response.json();",
+							"if (response.status === \"success\") {",
+							"    pm.collectionVariables.set(\"movieId\", response.data.movieId);",
+							"    pm.test(\"Status code is 201\", function () {",
+							"        pm.response.to.have.status(201);",
+							"    });",
+							"}"
+						],
+						"type": "javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"title\": \"Inception\",\n    \"year\": 2010,\n    \"director\": \"Christopher Nolan\",\n    \"genre\": \"Sci-Fi\",\n    \"duration\": 148,\n    \"watchedDuration\": 148,\n    \"watching\": false\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:9000/movies",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9000",
+					"path": [
+						"movies"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "2. Tambah Film (Sukses - Sedang Ditonton)",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"title\": \"Interstellar\",\n    \"year\": 2014,\n    \"director\": \"Christopher Nolan\",\n    \"genre\": \"Sci-Fi\",\n    \"duration\": 169,\n    \"watchedDuration\": 90,\n    \"watching\": true\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:9000/movies",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9000",
+					"path": [
+						"movies"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "3. Tambah Film - Gagal (Tanpa Judul)",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"year\": 2020,\n    \"director\": \"Tenet\",\n    \"genre\": \"Action\",\n    \"duration\": 150,\n    \"watchedDuration\": 0,\n    \"watching\": false\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:9000/movies",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9000",
+					"path": [
+						"movies"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "4. Tambah Film - Gagal (watchedDuration > duration)",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"title\": \"Tenet\",\n    \"year\": 2020,\n    \"director\": \"Christopher Nolan\",\n    \"genre\": \"Action\",\n    \"duration\": 150,\n    \"watchedDuration\": 160,\n    \"watching\": true\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:9000/movies",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9000",
+					"path": [
+						"movies"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "5. Ambil Semua Film",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:9000/movies",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9000",
+					"path": [
+						"movies"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "6. Ambil Semua Film (Filter Selesai Ditonton)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:9000/movies?finished=1",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9000",
+					"path": [
+						"movies"
+					],
+					"query": [
+						{
+							"key": "finished",
+							"value": "1"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "7. Ambil Statistik Watchlist (Nilai Tambah)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:9000/movies/stats",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9000",
+					"path": [
+						"movies",
+						"stats"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "8. Detail Film Berdasarkan ID",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:9000/movies/{{movieId}}",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9000",
+					"path": [
+						"movies",
+						"{{movieId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "9. Detail Film - ID Tidak Ditemukan",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:9000/movies/invalid-id-12345",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9000",
+					"path": [
+						"movies",
+						"invalid-id-12345"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "10. Perbarui Film (Sukses)",
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"title\": \"Inception (Special Edition)\",\n    \"year\": 2010,\n    \"director\": \"Christopher Nolan\",\n    \"genre\": \"Sci-Fi\",\n    \"duration\": 148,\n    \"watchedDuration\": 100,\n    \"watching\": true\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:9000/movies/{{movieId}}",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9000",
+					"path": [
+						"movies",
+						"{{movieId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "11. Perbarui Film - Gagal (Tanpa Judul)",
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"year\": 2010,\n    \"director\": \"Christopher Nolan\",\n    \"genre\": \"Sci-Fi\",\n    \"duration\": 148,\n    \"watchedDuration\": 100,\n    \"watching\": true\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:9000/movies/{{movieId}}",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9000",
+					"path": [
+						"movies",
+						"{{movieId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "12. Perbarui Film - Gagal (Id Tidak Ditemukan)",
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"title\": \"Avatar\",\n    \"year\": 2009,\n    \"director\": \"James Cameron\",\n    \"genre\": \"Sci-Fi\",\n    \"duration\": 162,\n    \"watchedDuration\": 162,\n    \"watching\": false\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:9000/movies/invalid-id-12345",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9000",
+					"path": [
+						"movies",
+						"invalid-id-12345"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "13. Hapus Film (Sukses)",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:9000/movies/{{movieId}}",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9000",
+					"path": [
+						"movies",
+						"{{movieId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "14. Hapus Film - Gagal (Id Tidak Ditemukan)",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:9000/movies/invalid-id-12345",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "9000",
+					"path": [
+						"movies",
+						"invalid-id-12345"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "movieId",
+			"value": ""
+		}
+	]
+}

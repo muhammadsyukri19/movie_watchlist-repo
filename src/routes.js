@@ -1,53 +1,26 @@
 /**
- * Konfigurasi Rute API
+ * Konfigurasi Rute API (Express.js Router) - Movie Watchlist
  *
- * Modul ini mendefinisikan semua rute yang tersedia di Bookshelf API:
- * - POST /books : Menambahkan buku baru
- * - GET /books : Mendapatkan semua buku (dengan parameter query opsional)
- * - GET /books/{bookId} : Mendapatkan detail buku berdasarkan ID
- * - PUT /books/{bookId} : Memperbarui data buku berdasarkan ID
- * - DELETE /books/{bookId} : Menghapus buku berdasarkan ID
- *
- * Parameter Query untuk GET /books:
- * - name: Filter buku berdasarkan nama (tidak case sensitive)
- * - reading: Filter berdasarkan status sedang dibaca (0 atau 1)
- * - finished: Filter berdasarkan status selesai dibaca (0 atau 1)
+ * Modul ini mendefinisikan rute dan memetakan setiap endpoint ke handlernya.
  */
 
+const express = require("express");
 const {
-  addBookHandler,
-  getAllBooksHandler,
-  getBookByIdHandler,
-  editBookByIdHandler,
-  deleteBookByIdHandler,
+  addMovieHandler,
+  getAllMoviesHandler,
+  getMovieByIdHandler,
+  editMovieByIdHandler,
+  deleteMovieByIdHandler,
+  getMovieStatsHandler,
 } = require("./handler");
 
-const routes = [
-  {
-    method: "POST",
-    path: "/books",
-    handler: addBookHandler,
-  },
-  {
-    method: "GET",
-    path: "/books",
-    handler: getAllBooksHandler,
-  },
-  {
-    method: "GET",
-    path: "/books/{bookId}",
-    handler: getBookByIdHandler,
-  },
-  {
-    method: "PUT",
-    path: "/books/{bookId}",
-    handler: editBookByIdHandler,
-  },
-  {
-    method: "DELETE",
-    path: "/books/{bookId}",
-    handler: deleteBookByIdHandler,
-  },
-];
+const router = express.Router();
 
-module.exports = routes;
+router.post("/movies", addMovieHandler);
+router.get("/movies", getAllMoviesHandler);
+router.get("/movies/stats", getMovieStatsHandler);
+router.get("/movies/:movieId", getMovieByIdHandler);
+router.put("/movies/:movieId", editMovieByIdHandler);
+router.delete("/movies/:movieId", deleteMovieByIdHandler);
+
+module.exports = router;
